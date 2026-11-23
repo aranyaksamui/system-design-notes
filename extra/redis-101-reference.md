@@ -1,4 +1,4 @@
-# Redis 101 — Complete Reference
+# Redis 101 - Complete Reference
 
 A single-file reference for learning Redis: what it is, how it works internally, every core data structure, the commands for each, and the operational features (persistence, replication, clustering, security).
 
