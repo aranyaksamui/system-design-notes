@@ -13,7 +13,7 @@ Depends on: doc 00 (trees, hashing, Big-O, binary search), doc 01 (memory hierar
 ## 12.1.1 Why Layout Matters: Disk Is Slow, and It Works in Blocks
 
 | Medium | Typical access time | Note |
-|---|---|---|
+| --- | --- | --- |
 | CPU cache | ~1 ns | |
 | RAM | ~100 ns | |
 | NVMe / SSD (random 4 KB read) | ~100 µs | about $1000\times$ slower than RAM |
@@ -31,7 +31,7 @@ So a database organizes data into **pages** and tries to (a) touch as few pages 
 A **page** (also called a **block**) is the fixed-size unit in which a database reads, writes and caches data. Everything stored (table rows, index nodes) lives inside pages.
 
 | System | Default page size |
-|---|---|
+| --- | --- |
 | PostgreSQL | 8 KB |
 | MySQL InnoDB | 16 KB |
 | SQL Server | 8 KB |
@@ -423,7 +423,7 @@ The row moved from `(0,1)` to `(1282,9)`. Dead versions are removed later by **v
 How the pages of a table relate to each other is the **file organization**:
 
 | Organization | Rows stored | Used by |
-|---|---|---|
+| --- | --- | --- |
 | **Heap** | In no particular order, wherever there is space | PostgreSQL tables; SQL Server tables without a clustered index |
 | **Clustered (index-organized)** | Physically sorted by a key, **inside the leaves of a B+tree** | MySQL InnoDB (always, by primary key); SQL Server clustered index; SQLite `WITHOUT ROWID` tables; Oracle index-organized tables |
 
@@ -744,7 +744,7 @@ The price: an index takes disk space, must be updated on every write (12.2.10), 
 ## 12.2.2 Why Not a Sorted Array or a Binary Search Tree?
 
 | Structure | Lookup | Insert | Problem for a database |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Sorted array (file) | $O(\log n)$ | $O(n)$ (shift everything) | Inserts are far too costly; each binary-search step is a separate page read |
 | Binary search tree | $O(\log_2 n)$ | $O(\log_2 n)$ | Very tall: 1 billion keys need about 30 levels, each potentially a disk read. Nodes are tiny, but a disk read returns a whole page |
 | **B-tree / B+tree** | $O(\log_f n)$ with fanout $f$ in the hundreds | $O(\log_f n)$ | Each node **is a page** holding hundreds of keys, so the tree is only 3–4 levels deep |
@@ -758,7 +758,7 @@ A **B-tree** of fanout $f$ is a balanced, sorted tree in which every node (page)
 A **B+tree** is the variant that almost every database actually uses (even when its documentation says "B-tree"):
 
 | | B-tree | B+tree |
-|---|---|---|
+| --- | --- | --- |
 | Where the data/row pointers live | In every node (internal and leaf) | **Only in the leaves** |
 | Internal nodes hold | Keys + data + child pointers | **Only separator keys + child pointers** (so more keys fit per page: higher fanout, shorter tree) |
 | Leaves linked together | No | **Yes** (a linked list of leaf pages in key order) |
@@ -792,7 +792,7 @@ $$h = \lceil \log_f N \rceil$$
 How large is $f$ for a real index? PostgreSQL's integer primary key index stores about 16 bytes per entry (8-byte header + key, plus a 4-byte item pointer); with 8 KB pages filled to 90% (the default `fillfactor`), $f \approx 8192\cdot0.9/20 \approx 368$. The real index below confirms it: 368 entries on a leaf page.
 
 | Rows $N$ | $\log_{367} N$ | Levels $h$ |
-|---|---|---|
+| --- | --- | --- |
 | 200,000 | 2.07 | 3 |
 | $10^6$ | 2.34 | 3 |
 | $10^9$ | 3.51 | 4 |
@@ -1057,7 +1057,7 @@ The small tree matches the diagram above: the leaves are linked, `range(6..20)` 
 ### What a B+tree can answer
 
 | Query | Uses the index? |
-|---|---|
+| --- | --- |
 | `col = 5` | Yes |
 | `col < 5`, `col BETWEEN 5 AND 9`, `col >= 5` | Yes (range along the leaves) |
 | `ORDER BY col`, `MIN(col)`, `MAX(col)` | Yes (already sorted; first or last leaf entry) |
@@ -1130,7 +1130,7 @@ range query needs a full pass over all entries: [ 'asha@example.com', 'kabir@exa
 ```
 
 | | B+tree | Hash |
-|---|---|---|
+| --- | --- | --- |
 | `=` | $O(\log_f n)$ | $O(1)$ expected |
 | Range (`<`, `BETWEEN`), `ORDER BY`, prefix `LIKE` | **Yes** | **No** (hash destroys order) |
 | Multi-column prefix use | Yes | No (needs all columns) |
@@ -1152,7 +1152,7 @@ Because the B+tree is only a few levels deep and does everything the hash index 
 ```
 
 | | Heap + secondary indexes (PostgreSQL) | Clustered (InnoDB, SQL Server) |
-|---|---|---|
+| --- | --- | --- |
 | Rows stored | Heap, in insertion order | In the B+tree, sorted by primary key |
 | Index entry points to | Physical address (`ctid`) | The **primary key value** |
 | Primary key lookup | Index → heap (2 steps) | Tree gives the row directly (1 step) |
@@ -1531,7 +1531,7 @@ Index Scan using idx_customers_lower_name on customers_big  (cost=0.29..8.30 row
 Common patterns that stop a plain index from being used, and their fixes:
 
 | Query | Problem | Fix |
-|---|---|---|
+| --- | --- | --- |
 | `WHERE lower(email) = 'a@x.com'` | Function on the column | Expression index, or store normalized data |
 | `WHERE date(created_at) = '2026-01-01'` | Function on the column | `WHERE created_at >= '2026-01-01' AND created_at < '2026-01-02'` |
 | `WHERE amount + 10 > 100` | Arithmetic on the column | `WHERE amount > 90` |
@@ -1546,7 +1546,7 @@ Common patterns that stop a plain index from being used, and their fixes:
 Every index is a copy of some columns in sorted order, and it must stay consistent with the table.
 
 | Operation | Effect of each additional index |
-|---|---|
+| --- | --- |
 | `INSERT` | One more B+tree insert (possible page split) |
 | `DELETE` | One more entry to remove |
 | `UPDATE` of an indexed column | Remove + insert in that index (and, in PostgreSQL, **a new entry for every index** whenever the row's address changes) |
@@ -1656,7 +1656,7 @@ The first query's scan read **one row** and stopped: `LIMIT 1` was satisfied as 
 ## 12.3.3 Ways to Read a Table
 
 | Method | How it works | Best when |
-|---|---|---|
+| --- | --- | --- |
 | **Sequential (full table) scan** | Read every page in order | Many rows needed, tiny tables, no useful index |
 | **Index scan** | Walk the B+tree to the first matching entry, then for each entry fetch the row from the table | Few rows (high selectivity); also gives rows **in index order** |
 | **Index-only scan** | Answer from the index alone | Covering index (12.2.7) |
@@ -1675,7 +1675,7 @@ Always aim for seeks in queries that return few rows. (Do not confuse the words:
 ## 12.3.4 Reading Plans in Different Databases
 
 | Concept | PostgreSQL | MySQL (`EXPLAIN` → `type`) | SQL Server | SQLite (`EXPLAIN QUERY PLAN`) |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Full table scan | `Seq Scan` | `ALL` | `Table Scan` / `Clustered Index Scan` | `SCAN t` |
 | Index lookup | `Index Scan`, `Bitmap Heap Scan` | `const`, `eq_ref`, `ref`, `range` | `Index Seek` (+ `Key Lookup` for missing columns) | `SEARCH t USING INDEX i (col=?)` |
 | Full index scan | `Index Scan` without a condition | `index` | `Index Scan` | `SCAN t USING INDEX i` |
@@ -1741,7 +1741,7 @@ SELECT * FROM orders WHERE customer_id = 42 ORDER BY created_at
 A join pairs rows from two inputs. The planner chooses among three algorithms. Let the inputs have $|R|$ and $|S|$ rows.
 
 | Algorithm | Idea | Cost | Best when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Nested loop** | For each row of $R$, find matching rows in $S$ | $O(\lvert R\rvert\cdot\lvert S\rvert)$ with a plain scan; $O(\lvert R\rvert\log\lvert S\rvert)$ if $S$ has an **index** on the join column | The outer side is small and the inner side is indexed |
 | **Hash join** | Build a hash table on the smaller input, then probe it with the other | $O(\lvert R\rvert+\lvert S\rvert)$ | Large inputs, equality joins, no useful index |
 | **Merge join** | Sort both inputs by the join key, then merge them like merging two sorted lists | $O(\lvert R\rvert\log\lvert R\rvert+\lvert S\rvert\log\lvert S\rvert)$, or $O(\lvert R\rvert+\lvert S\rvert)$ when both are already sorted (e.g. by an index) | Both inputs sorted already; also supports `<`/`>` joins |
@@ -1904,7 +1904,7 @@ Because `random_page_cost` defaults to 4 (tuned for spinning disks), many SSD de
 ## 12.3.8 EXPLAIN and EXPLAIN ANALYZE
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `EXPLAIN query` | Shows the chosen plan with **estimates**. The query is **not run** |
 | `EXPLAIN ANALYZE query` | **Runs** the query and shows estimates **and** actual rows, loops, (optionally) time |
 | `EXPLAIN (ANALYZE, BUFFERS) query` | Also shows page counts: buffer hits (cache) vs reads (disk) |

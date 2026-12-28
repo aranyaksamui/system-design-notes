@@ -120,7 +120,7 @@ A **key** is exactly an FD to everything. $K$ is a **superkey** of $R(A_1,\dots,
 **Inference rules** (Armstrong's axioms) let you derive new FDs from known ones:
 
 | Rule | Statement |
-|---|---|
+| --- | --- |
 | Reflexivity | If $Y \subseteq X$ then $X \rightarrow Y$ |
 | Augmentation | If $X \rightarrow Y$ then $XZ \rightarrow YZ$ |
 | Transitivity | If $X \rightarrow Y$ and $Y \rightarrow Z$ then $X \rightarrow Z$ |
@@ -584,7 +584,7 @@ DETAIL:  Key (instructor)=(Dr. Rao) already exists.
 ## 13.1.7 Normal Forms at a Glance
 
 | Form | Requirement | Removes | Fix |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **1NF** | Atomic values, a key, no repeating groups | Lists in cells, `phone1/phone2` columns | Child table, one row per value |
 | **2NF** | 1NF + no partial dependency on a composite key | Data about "half the key" repeated | Separate table per partially dependent group |
 | **3NF** | 2NF + no transitive dependency | Non-key attributes determining other non-key attributes | Separate table for the determining attribute |
@@ -655,7 +655,7 @@ Both are rare in practice. Designing to **3NF/BCNF** removes essentially all ano
 Why normalized designs can be slow to read: every question that spans entities needs **joins**, and joins cost CPU, memory and page reads (doc 12). At large scale, or in distributed systems where the data lives on different servers (doc 15), a join may be very expensive or impossible.
 
 | Technique | Example | Cost |
-|---|---|---|
+| --- | --- | --- |
 | **Duplicate a column** | Store `customer_name` on `orders` to avoid a join when listing orders | Must update every copy when the source changes |
 | **Derived / aggregate column** | `orders.total`, `posts.like_count`, `customers.order_count` | Must be kept in sync on every change (triggers, application code, or a job) |
 | **Summary table / materialized view** | Pre-computed daily revenue per product | Stale until refreshed |
@@ -764,7 +764,7 @@ When to use 1:1 (otherwise just put the columns in one table):
 The most common relationship: one customer, many orders. Put the foreign key on the **"many"** side (`orders.customer_id`). Decide two things:
 
 | Question | Choice | How |
-|---|---|---|
+| --- | --- | --- |
 | Must every child have a parent? | **Mandatory** | `customer_id ... NOT NULL` |
 | | **Optional** | Nullable foreign key (`employees.manager_id`: the top manager has none) |
 | What happens to children when the parent is deleted? | Block / delete them / detach them | `RESTRICT` / `CASCADE` / `SET NULL` (doc 11.2.4) |
@@ -859,7 +859,7 @@ A table can reference itself for hierarchies: `employees.manager_id → employee
 ## 13.2.5 Anti-patterns to Avoid
 
 | Anti-pattern | What it looks like | Why it hurts | Instead |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Comma-separated list** | `tags = 'a,b,c'` | Breaks 1NF: no joins, constraints or indexes on elements | Child or junction table |
 | **Repeating columns** | `phone1, phone2, phone3` | Fixed limit, awkward queries | Child table |
 | **Polymorphic foreign key** | `comments(target_type, target_id)` pointing at any table | The database cannot enforce the reference | One FK column per target (exactly one non-NULL, with a `CHECK`), or one comments table per target |
@@ -883,7 +883,7 @@ A transaction is also the unit the **concurrency** and **recovery** machinery wo
 ## 13.3.2 Transaction Control Statements
 
 | Statement | Meaning |
-|---|---|
+| --- | --- |
 | `BEGIN` (also `START TRANSACTION`) | Start a transaction |
 | `COMMIT` | Make all changes permanent and visible to others |
 | `ROLLBACK` | Discard all changes made since `BEGIN` |
@@ -1056,7 +1056,7 @@ MySQL and Oracle commit implicitly when they execute DDL (`CREATE`, `ALTER`, `DR
 ```
 
 | State | Meaning |
-|---|---|
+| --- | --- |
 | **Active** | Executing statements. Changes exist only in this transaction's view |
 | **Partially committed** | The final statement has run; the system is making the commit durable (flushing the log) |
 | **Committed** | Durable and visible to others. It can no longer be undone by the database |
@@ -1530,7 +1530,7 @@ When many transactions run at the same time, each should behave **as if it ran a
 Full isolation is expensive, so databases offer **levels**, each allowing fewer anomalies at a higher cost. First the anomalies:
 
 | Anomaly | What happens | Example |
-|---|---|---|
+| --- | --- | --- |
 | **Dirty read** | You read another transaction's **uncommitted** change, which may later be rolled back | A sees balance 0 written by B, B rolls back |
 | **Non-repeatable read** | You read the same row twice in one transaction and get **different values** because someone committed in between | Balance is 700, then 800 |
 | **Phantom read** | You run the same query twice and the **set of rows** changes (rows inserted or deleted by others) | `COUNT(*)` goes from 5 to 6 |
@@ -1540,7 +1540,7 @@ Full isolation is expensive, so databases offer **levels**, each allowing fewer 
 The standard isolation levels and what each allows:
 
 | Level | Dirty read | Non-repeatable read | Phantom |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Read Uncommitted** | possible | possible | possible |
 | **Read Committed** | no | possible | possible |
 | **Repeatable Read** | no | no | possible (by the standard) |
@@ -1638,7 +1638,7 @@ Trade-offs and warnings:
 ## 13.4.5 ACID Summary and Cost
 
 | Property | Guarantee | Main mechanism | Violated by |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Atomicity** | All or nothing | Undo log / MVCC row versions, rollback on failure and recovery | Auto-committing each step; non-transactional storage engines |
 | **Consistency** | Constraints always hold after commit | Constraints, triggers, application invariants | Missing constraints; invariants only in app code |
 | **Isolation** | Concurrent transactions do not see each other's partial work | Locks, MVCC, isolation levels | Read-modify-write in the application; low isolation level |
