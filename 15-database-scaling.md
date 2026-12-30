@@ -24,7 +24,7 @@ Depends on: doc 11 (SQL, keys), doc 12 (WAL, which replication ships), doc 13 (t
 ## 15.0.1 Scaling Up vs Scaling Out
 
 | Approach | What you do | Limit |
-|---|---|---|
+| --- | --- | --- |
 | **Vertical** (scale up) | Buy a bigger machine: more cores, RAM, faster disks | There is a biggest machine; cost grows faster than capacity; still one point of failure |
 | **Horizontal** (scale out) | Add more machines and spread the work | Complexity: data is now in several places, and several machines can fail independently |
 
@@ -33,7 +33,7 @@ Always **scale up first** while it is cheap: add RAM so the working set fits in 
 ## 15.0.2 Which Problem Needs Which Tool
 
 | Symptom | Real problem | Tool | Section |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Read queries saturate the server; writes are fine | Read throughput | **Read replicas** | 15.1 |
 | One server failure means downtime | Availability | **Replication + failover** | 15.1.7 |
 | One huge table: maintenance slow, old data hard to delete, queries scan too much | Table size on one server | **Partitioning** | 15.2 |
@@ -135,7 +135,7 @@ Notes on this transcript:
 ### Physical vs logical replication (brief)
 
 | | Physical (streaming) | Logical |
-|---|---|---|
+| --- | --- | --- |
 | What is shipped | The WAL itself: byte-level changes to pages | Decoded row changes (INSERT/UPDATE/DELETE) per table |
 | What is copied | The **entire** server, every database | Chosen tables |
 | Replica | Exact copy, same major version, read-only | A normal writable database, may differ in version, indexes or even be another system |
@@ -315,7 +315,7 @@ If two writes happen in order (a question, then its answer) and are stored on di
 When does the primary tell the client "committed"?
 
 | Mode | The primary acknowledges a commit when... | Cost | Risk |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Asynchronous** (default) | its **own** WAL is safely on disk | Fast | If the primary is lost, acknowledged commits that had not yet reached a replica are **lost** |
 | **Synchronous** | at least one **replica** has also confirmed | Every commit waits at least one network round trip | If the confirming replica is unavailable, commits **stop** |
 
@@ -331,7 +331,7 @@ remote_apply         the standby has APPLIED it (visible to reads)    1002.5   1
 ```
 
 | `synchronous_commit` | Meaning | If the primary crashes right after the acknowledgment... |
-|---|---|---|
+| --- | --- | --- |
 | `off` | Acknowledge before the local WAL is flushed | The last few transactions may be lost (no corruption) |
 | `local` | Local WAL flush only; ignore the standby | Lost if the standby never received them |
 | `remote_write` | The standby has received the WAL and handed it to its OS | Safe unless the standby's operating system also crashes |
@@ -463,8 +463,8 @@ primary=# INSERT INTO payments VALUES (2, 'paid 500 - never acknowledged');
 -- primary's statement is still WAITING (blocked)  [the commit is held back until the standby confirms]
 -- the primary's machine dies (kill -9)
 ERROR:  consuming input failed: server closed the connection unexpectedly
-	This probably means the server terminated abnormally
-	before or while processing the request.
+ This probably means the server terminated abnormally
+ before or while processing the request.
 
 -- failover: promote the standby and look at what the new primary has
 -- fs promoted
@@ -541,7 +541,7 @@ Single-leader replication has one write point. **Multi-leader** (several nodes a
 Partitioning vs sharding, which are often confused:
 
 | | Partitioning (15.2) | Sharding (15.3) |
-|---|---|---|
+| --- | --- | --- |
 | Where the pieces live | **Same server** | **Different servers** |
 | Main benefit | Faster maintenance, pruning, cheap deletion of old data | Scale writes and storage beyond one machine |
 | Application sees | One table, no change | Must know (or a router must know) which shard holds the data |
@@ -726,7 +726,7 @@ demo=# SELECT tableoid::regclass AS partition, count(*) FROM customers GROUP BY 
 ### Choosing a method
 
 | Method | Best when | Prunes | Typical key | Weak spot |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **Range** | Time series, logs, events, anything you expire by age | Equality and ranges | `created_at` | Newest partition takes all the writes (hot partition); partitions must be created ahead |
 | **List** | Few, known categories | Equality, `IN` | `region`, `tenant_id` | Uneven sizes; new values need a partition or `DEFAULT` |
 | **Hash** | Even spread, lookups by one key | Equality only | `user_id` | No range pruning, no cheap deletion |
@@ -813,7 +813,7 @@ The **shard key** is the column (or columns) whose value decides which shard a r
 5. Keeps **related data together**: rows that are read or updated together should share a shard (see co-location, 15.3.6).
 
 | Candidate | Verdict |
-|---|---|
+| --- | --- |
 | `user_id` in a consumer app | Good: queries are almost always "for this user"; high cardinality |
 | `tenant_id` in a B2B SaaS app | Good for isolation and co-location; risk: one huge tenant becomes a hot shard |
 | `order_id` for an orders table | Even spread, but "all orders of this customer" becomes scatter-gather; consider `customer_id` |
@@ -1405,7 +1405,7 @@ hot keys split into 64 salted copies           busiest shard: 13.39% of traffic 
 Salting has a price that depends on what the key is:
 
 | Hot key is... | Each copy holds... | Write | Read |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Read-hot** (a popular profile) | a full copy of the value | must update **all** copies | any **one** copy |
 | **Write-hot** (a like counter) | a partial value (partial count) | update **one** random copy | must read **all** copies and combine (sum) |
 
@@ -1585,7 +1585,7 @@ account 17 lives on shard 1 -> single-shard query: (17, 'owner17', 1000)
 **Scatter-gather** (the shard key is **not** in the query): ask every shard, then **merge** the partial results. Merging needs care, because not every function can be combined from per-shard results of the same kind:
 
 | Query | Per-shard answer | Correct merge |
-|---|---|---|
+| --- | --- | --- |
 | `COUNT`, `SUM` | count $c_i$, sum $s_i$ | add them: $\sum c_i$, $\sum s_i$ |
 | `MIN`, `MAX` | min, max | min of mins, max of maxes |
 | `AVG` | **sum and count** (not the average) | $\displaystyle \text{avg} = \frac{\sum_i s_i}{\sum_i c_i}$ |
@@ -1702,7 +1702,7 @@ The lab simulated three replicas, split into `{n1, n2}` and `{n3}`, and ran the 
 ```
 
 | | CP | AP |
-|---|---|---|
+| --- | --- | --- |
 | Minority side during the partition | **Refuses** writes and reads (unavailable) | Keeps accepting both |
 | Do clients see one history? | Yes | No: the two sides diverged (`x=1` vs `x=2`) |
 | After the partition heals | All replicas identical, nothing lost | A merge rule must resolve the conflict. **Last-writer-wins** kept `x=2` and **silently discarded the accepted write `x=1`** |
@@ -1719,7 +1719,7 @@ CAP says nothing about normal operation, yet there is a trade-off then too. **PA
 The "else" half exists because **keeping replicas consistent requires waiting for them**. 15.1.6 measured it: a commit that waits for the standby's disk flush took about 0.4 ms on loopback, and a commit that waits until the standby has *applied* the change took 1,002 ms in that experiment (by construction, because of the 1 s artificial delay). Across real regions the wait is the network round trip: for $\text{RTT} = 70$ ms every consistent write is at least 70 ms slower. A system that answers from the nearest replica without waiting is fast and may be stale.
 
 | System (as classified by Abadi, approximately) | During a partition | Else | Meaning |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Dynamo-style stores (Cassandra, Riak) | A | L | Always available and fast; consistency is eventual |
 | MongoDB (default settings) | A | C | Keeps accepting writes during a partition; consistent reads otherwise |
 | VoltDB / H-Store, Megastore | C | C | Consistent always; pays in latency and availability |
@@ -2012,7 +2012,7 @@ for label, needed in (("majority of 5 = 3 votes", 3), ("BROKEN rule: only 2 of 5
 ### Where consensus is used in what we built
 
 | Need | Done by consensus |
-|---|---|
+| --- | --- |
 | Who is the primary of a shard after a failure (15.1.7) | A consensus store holds the leader record; the old leader loses it when it loses its majority (fencing) |
 | The shard directory (15.3.3) | Small, rarely changed, must never be inconsistent: kept in etcd or ZooKeeper |
 | The 2PC coordinator's decision log (15.4.4) | Replicated with consensus so the coordinator is not a single point of failure |

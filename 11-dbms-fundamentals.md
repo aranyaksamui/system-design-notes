@@ -13,7 +13,7 @@ Depends on: doc 00 (data structures, hashing, complexity) and docs 03–07 (a da
 ## 11.1.1 Definitions
 
 | Term | Meaning |
-|---|---|
+| --- | --- |
 | **Data** | Raw facts: `"Asha Rao"`, `4999.00`, `2026-05-11` |
 | **Database** | An organized collection of related data, stored so it can be retrieved, updated and managed efficiently |
 | **DBMS** (Database Management System) | The **software** that stores the database and lets applications query and change it safely: PostgreSQL, MySQL/MariaDB, SQLite, SQL Server, Oracle, MongoDB, Redis |
@@ -28,7 +28,7 @@ NoSQL systems (documents, key-value, wide-column, graph) use other data models; 
 Storing data in a JSON or CSV file works for small, single-user programs. A DBMS exists because real systems need everything in the right-hand column:
 
 | Concern | Plain files | DBMS |
-|---|---|---|
+| --- | --- | --- |
 | **Concurrent access** | Two writers overwrite each other | Locking / MVCC lets many clients read and write safely (doc 14) |
 | **Atomic updates** | A crash mid-write leaves a half-written file | Transactions are all-or-nothing (doc 13) |
 | **Crash recovery** | You must build it yourself | Write-ahead log replays committed changes (doc 49) |
@@ -56,7 +56,7 @@ The application sends **SQL text**; the DBMS decides **how** to execute it. Ever
 ## 11.1.4 The Building Blocks
 
 | Term | Also called | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | **Table** | Relation | A named collection of rows that all have the same columns |
 | **Row** | Tuple, **record** | One entry in a table: one customer, one order |
 | **Column** | Attribute, field | A named, typed property: `email`, `price` |
@@ -83,7 +83,7 @@ Two properties of the relational model that surprise beginners:
 ### Common types (PostgreSQL names)
 
 | Type | Use | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `SMALLINT`, `INTEGER`, `BIGINT` | Whole numbers | 2, 4 and 8 bytes. `INTEGER` holds $-2^{31}$ to $2^{31}-1$ (about $\pm2.1\times10^9$); IDs of busy tables often need `BIGINT` |
 | `NUMERIC(p, s)` / `DECIMAL` | **Exact** decimals: money | `p` total digits, `s` after the decimal point. `NUMERIC(10,2)` stores up to 99,999,999.99 |
 | `REAL`, `DOUBLE PRECISION` | Approximate floating point | Never for money (doc 00: $0.1+0.2\ne0.3$) |
@@ -101,7 +101,7 @@ Money rule: use `NUMERIC` (or integer minor units such as paise or cents). Never
 **NULL marks a missing or unknown value.** It is not `0`, not `''`, and not equal to anything, **including another NULL**. Because comparisons with NULL are neither true nor false, SQL uses **three-valued logic**: `TRUE`, `FALSE`, `UNKNOWN`.
 
 | $A$ | $B$ | $A \wedge B$ (AND) | $A \vee B$ (OR) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | TRUE | UNKNOWN | UNKNOWN | TRUE |
 | FALSE | UNKNOWN | FALSE | UNKNOWN |
 | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
@@ -115,7 +115,7 @@ A `WHERE` clause keeps only rows where the condition is **TRUE**; `FALSE` **and*
 You state **what** you want; the DBMS's optimizer decides **how** (which index, which join order). The same query can be fast or slow depending on the plan (doc 12).
 
 | Sub-language | Purpose | Statements |
-|---|---|---|
+| --- | --- | --- |
 | **DDL** (Data Definition) | Define structure | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` |
 | **DML** (Data Manipulation) | Change data | `INSERT`, `UPDATE`, `DELETE`, `MERGE` |
 | **DQL** (Data Query) | Read data | `SELECT` |
@@ -263,14 +263,14 @@ $$r \subseteq D_1 \times D_2 \times \cdots \times D_n$$
 Relational algebra is the mathematical foundation of SQL. Its core operators and their SQL forms:
 
 | Operator | Symbol | SQL |
-|---|---|---|
+| --- | --- | --- |
 | Selection (filter rows) | $\sigma_{p}(R)$ | `WHERE p` |
 | Projection (pick columns) | $\pi_{A_1,\dots,A_k}(R)$ | `SELECT A1, ..., Ak` (add `DISTINCT` for set semantics) |
 | Cartesian product | $R \times S$ | `CROSS JOIN` |
 | Join | $R \bowtie_{\theta} S = \sigma_{\theta}(R \times S)$ | `JOIN ... ON θ` |
 | Union, intersection, difference | $R\cup S,\ R\cap S,\ R-S$ | `UNION`, `INTERSECT`, `EXCEPT` |
 | Rename | $\rho_{x}(R)$ | `AS` |
-| Grouping and aggregation | $\gamma_{G;\,F}(R)$ | `GROUP BY ... ` with aggregate functions |
+| Grouping and aggregation | $\gamma_{G;\,F}(R)$ | `GROUP BY ...` with aggregate functions |
 
 Example: "names of Bengaluru customers" is
 
@@ -283,7 +283,7 @@ which is `SELECT name FROM customers WHERE city = 'Bengaluru'`.
 A **key** is a set of columns that identifies rows.
 
 | Key | Definition | Example |
-|---|---|---|
+| --- | --- | --- |
 | **Superkey** | Any set of columns whose values are **unique across all rows**. Formally, $K$ is a superkey of $r$ if $\forall\, t_1 \neq t_2 \in r:\ t_1[K] \neq t_2[K]$ | `{id}`, `{id, name}`, `{email}`, `{id, email, city}` |
 | **Candidate key** | A **minimal** superkey: remove any column and it stops being unique | `{id}`, `{email}` |
 | **Primary key (PK)** | The one candidate key you choose as the row's main identifier. Unique and **never NULL**. One per table | `id` |
@@ -299,7 +299,7 @@ Candidate keys are a property of the **real-world meaning** of the data, not of 
 - **Surrogate key:** a meaningless identifier generated by the database. Stable and small. The usual choice.
 
 | Surrogate type | Size | Pros | Cons |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Auto-increment integer (`IDENTITY`) | 4 or 8 bytes | Small, fast, **inserts go to the end of the index** (good locality, doc 12) | Guessable, reveals volume, hard to generate across several databases (docs 15, 34) |
 | UUID v4 (random) | 16 bytes | Unguessable, can be generated by clients and in many places | Larger indexes; **random values scatter inserts** across the index and hurt cache behavior |
 | UUID v7 / ULID (time-ordered) | 16 bytes | Unique everywhere **and** roughly sequential, so keeps index locality | Embeds creation time |
@@ -311,7 +311,7 @@ A good default: `BIGINT GENERATED ALWAYS AS IDENTITY` for internal tables, a tim
 Constraints are rules the **DBMS enforces on every write**, so no buggy application code can store invalid data.
 
 | Constraint | Rule | Example (from the sample schema) |
-|---|---|---|
+| --- | --- | --- |
 | `PRIMARY KEY` | Unique and not NULL; creates an index | `id INTEGER ... PRIMARY KEY` |
 | `UNIQUE` | No two rows share the value. NULLs are allowed and are **not** considered equal to each other, so several NULLs can coexist (PostgreSQL 15+ accepts `UNIQUE NULLS NOT DISTINCT` to forbid that) | `email TEXT NOT NULL UNIQUE` |
 | `NOT NULL` | A value is required | `name TEXT NOT NULL` |
@@ -407,7 +407,7 @@ DETAIL:  Key (id)=(1) is still referenced from table "orders".
 The action to take when a referenced parent row is deleted (`ON DELETE`) or its key is updated (`ON UPDATE`):
 
 | Action | Effect |
-|---|---|
+| --- | --- |
 | `NO ACTION` (default) | Reject the change (checked at the end of the statement) |
 | `RESTRICT` | Reject immediately |
 | `CASCADE` | Delete (or update) the child rows too |
@@ -447,7 +447,7 @@ Guidelines: use `CASCADE` for rows that have no meaning without their parent (or
 Design starts by listing **entities** (things: customer, order, product), their **attributes**, and **relationships** with their **cardinality**:
 
 | Cardinality | Meaning | Example |
-|---|---|---|
+| --- | --- | --- |
 | **One-to-one** (1:1) | One row relates to at most one row | user ↔ user profile |
 | **One-to-many** (1:N) | One row relates to many rows | customer → orders |
 | **Many-to-many** (M:N) | Many on both sides | orders ↔ products |
@@ -507,6 +507,7 @@ ERROR:  column "double_price" does not exist
 ```
 
   Repeat the expression (`WHERE price * 2 > 5000`), or wrap the query in a subquery or CTE. `ORDER BY` runs after `SELECT`, so it **can** use aliases.
+
 - `WHERE` filters **rows**; `HAVING` filters **groups**.
 - Window functions are computed at step 5, so they cannot appear in `WHERE` (11.3.10).
 
@@ -552,7 +553,7 @@ Result:
 **Comparison and pattern operators**
 
 | Operator | Meaning |
-|---|---|
+| --- | --- |
 | `=`, `<>` (or `!=`), `<`, `<=`, `>`, `>=` | Comparison |
 | `AND`, `OR`, `NOT` | Logic (`AND` binds tighter than `OR`; use parentheses) |
 | `BETWEEN a AND b` | Inclusive range: $a \le x \le b$ |
@@ -1043,7 +1044,7 @@ A join combines rows from two tables according to a condition. In algebra: $R \b
 ```
 
 | Join | Returns |
-|---|---|
+| --- | --- |
 | `INNER JOIN` (or `JOIN`) | Only rows with a match on both sides |
 | `LEFT [OUTER] JOIN` | **All** left rows; right columns are NULL when no match |
 | `RIGHT [OUTER] JOIN` | All right rows (a left join with the tables swapped) |
@@ -1286,7 +1287,7 @@ Eight orders produce twelve joined rows (one per order line). Use `COUNT(DISTINC
 A **subquery** is a `SELECT` inside another statement.
 
 | Kind | Returns | Used in |
-|---|---|---|
+| --- | --- | --- |
 | **Scalar** | One value | Anywhere a value is allowed |
 | **Row / column list** | Several values | `IN (...)`, `ANY`, `ALL` |
 | **Table (derived table)** | A set of rows | `FROM (...) AS alias` |
@@ -1452,7 +1453,7 @@ Result:
 Combine the results of two queries that have the same number and compatible types of columns.
 
 | Operator | Result |
-|---|---|
+| --- | --- |
 | `UNION` | Rows in either, **duplicates removed** |
 | `UNION ALL` | Rows in either, **duplicates kept** (faster: no deduplication) |
 | `INTERSECT` | Rows in both |
@@ -1639,7 +1640,7 @@ A **window function** computes a value for each row using a set of **related row
 ```
 
 | Family | Functions | Use |
-|---|---|---|
+| --- | --- | --- |
 | **Ranking** | `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, `NTILE(n)` | Top-N per group, percentiles |
 | **Value / offset** | `LAG(x)`, `LEAD(x)`, `FIRST_VALUE(x)`, `LAST_VALUE(x)` | Compare with previous or next row |
 | **Aggregate as window** | `SUM(x)`, `AVG(x)`, `COUNT(x)`, ... `OVER (...)` | Running totals, moving averages, share of total |
@@ -1896,7 +1897,7 @@ Result:
 ## 11.3.13 Common Mistakes
 
 | Mistake | Consequence | Fix |
-|---|---|---|
+| --- | --- | --- |
 | `SELECT *` in application code | Extra data, brittle, no covering index | List needed columns |
 | `UPDATE` / `DELETE` without `WHERE` | Every row changed | `SELECT` first; use a transaction |
 | `= NULL` | Always UNKNOWN: matches nothing | `IS NULL` |
@@ -1923,7 +1924,7 @@ Result:
 SQL is standardized, but every database adds its own syntax. The portable core (`SELECT`, `JOIN`, `GROUP BY`, CTEs, window functions) works in all the major ones.
 
 | Feature | PostgreSQL | MySQL / MariaDB | SQLite | SQL Server | Oracle |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Limit rows | `LIMIT n OFFSET m` | `LIMIT n OFFSET m` | `LIMIT n OFFSET m` | `TOP n` or `OFFSET m ROWS FETCH NEXT n ROWS ONLY` | `FETCH FIRST n ROWS ONLY` (12c+) |
 | Auto id | `GENERATED ... AS IDENTITY` (or `SERIAL`) | `AUTO_INCREMENT` | `INTEGER PRIMARY KEY` (rowid alias) | `IDENTITY(1,1)` | `GENERATED ... AS IDENTITY` (12c+) |
 | String concat | `\|\|` | `CONCAT()` (`\|\|` is logical OR by default) | `\|\|` | `+` or `CONCAT()` | `\|\|` |
