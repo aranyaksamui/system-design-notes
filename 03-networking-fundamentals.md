@@ -385,10 +385,10 @@ The layer closest to the user program; defines protocols for specific tasks.
 The sender goes **down** the stack; each layer **wraps** the data from above with its own header (and sometimes a trailer). This is **encapsulation**. The receiver goes **up**; each layer strips its header (**decapsulation**).
 
 ```text
- SENDER                                                  RECEIVER
- Application  [        HTTP request data        ]        Application
- Transport    [TCP hdr][      HTTP data          ]  ◄──  Transport
- Network      [IP hdr][TCP hdr][   HTTP data     ]        Network
+ SENDER                                                   RECEIVER
+ Application  [        HTTP request data          ]       Application
+ Transport    [TCP hdr][        HTTP data         ]  ◄──  Transport
+ Network      [IP hdr][TCP hdr][    HTTP data     ]       Network
  Data Link    [Eth hdr][IP hdr][TCP hdr][data][FCS]       Data Link
  Physical     101100111010101000110101...                 Physical
                        ─────── wire ───────►
