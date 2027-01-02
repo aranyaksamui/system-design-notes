@@ -18,7 +18,7 @@ This guide walks through those fundamentals in order. For each one you get:
 ## Map of this guide
 
 | Part | Sections | What it covers |
-|---|---|---|
+| --- | --- | --- |
 | **Part 1: The Core Eight** | 1. Data · 2. State · 3. Communication · 4. Storage · 5. Computation · 6. Concurrency · 7. Failure · 8. Security | The building blocks every system is made of |
 | **Part 2: What Makes a System Good** | 9. Scalability · 10. Performance · 11. Observability · 12. Consistency · 13. Abstraction & Layering · 14. Interfaces & API Design · 15. Deployment & Environments · 16. Testing · 17. Cost · 18. Trade-offs | The qualities, structures, and practices that decide whether those building blocks work well in the real world |
 | **Part 3: Putting It Together** | 19. The Connection · 20. The Bigger Idea · 21. Glossary · 22. Study Path | How everything fits, and how to keep learning |
@@ -30,7 +30,7 @@ This guide walks through those fundamentals in order. For each one you get:
 Think of building software like designing a **city**:
 
 | City | Software |
-|---|---|
+| --- | --- |
 | Residents, goods, mail | **Data** |
 | What each resident currently remembers or owns | **State** |
 | Roads, phone lines, postal service | **Communication** |
@@ -76,12 +76,12 @@ Before the details, here is the structure of a system in one view:
      │                  └──────┬──────┘                  │
      │                         │                         │
      │                  ┌──────▼──────┐                  │
-     │                  │COMMUNICATION│  how parts talk   │
+     │                  │COMMUNICATION│  how parts talk  │
      │                  │ (interfaces)│                  │
      │                  └──────┬──────┘                  │
      │                         │                         │
      │                  ┌──────▼──────┐                  │
-     │                  │   BACKEND   │  the "brain"      │
+     │                  │   BACKEND   │  the "brain"     │
      │                  └───┬─────┬───┘                  │
      │                      │     │                      │
      │              ┌───────▼┐   ┌▼────────────┐         │
@@ -102,7 +102,7 @@ That diagram shows what a system is *made of*. A second view shows how a system 
    ┌─────────────────────────────────────────────────────────────┐
    │  DECISIONS:   TRADE-OFFS  (every choice gives something up) │
    ├─────────────────────────────────────────────────────────────┤
-   │  QUALITIES:   SCALABILITY · PERFORMANCE · CONSISTENCY · COST │
+   │  QUALITIES:   SCALABILITY · PERFORMANCE · CONSISTENCY · COST│
    │               (how well does the system behave?)            │
    ├─────────────────────────────────────────────────────────────┤
    │  STRUCTURE:   ABSTRACTION & LAYERING · INTERFACES / APIs    │
@@ -286,7 +286,7 @@ Same app, three pieces of state, three different homes.
 ### Common mechanisms (in plain words)
 
 | Mechanism | Plain-language picture | Typical use |
-|---|---|---|
+| --- | --- | --- |
 | **HTTP** | Send a request, wait for one response, like ordering at a counter | Loading a page, calling an API |
 | **WebSockets** | A phone call that stays open so either side can speak any time | Live chat, live scores, multiplayer |
 | **gRPC** | A fast, strict, efficient way for services to call each other | Internal service-to-service calls |
@@ -467,7 +467,7 @@ Doing many things at once is powerful, but it creates a unique family of problem
    │ Race conditions  │  │  Deadlocks   │
    └──────────────────┘  └──────────────┘
    ┌───────────────────┐ ┌───────────────┐
-   │Resource contention│ │ Ordering issues│
+   │Resource contention│ │Ordering issues│
    └───────────────────┘ └───────────────┘
 
    Tools for taming it:
@@ -499,7 +499,7 @@ In our photo app, a popular photo is "liked" by 500 people in the same second. I
 ### The toolbox, in plain words
 
 | Tool | Plain picture |
-|---|---|
+| --- | --- |
 | **Lock** | A "do not disturb" sign on the bathroom door: only one at a time |
 | **Queue** | A line: everyone gets served, one by one, in order |
 | **Atomic operation** | An action that is all-or-nothing and can't be interrupted midway |
@@ -561,7 +561,7 @@ Things that will fail:
 ### Recovery tools, in plain words
 
 | Tool | Plain picture |
-|---|---|
+| --- | --- |
 | **Retry** | The call dropped, so try dialing again (ideally waiting a bit longer each time) |
 | **Fallback** | The main option failed, so use a backup (show saved data instead of live data) |
 | **Circuit breaker** | Like a home fuse: if a service keeps failing, *stop calling it for a while* so it doesn't drag everything down |
@@ -634,7 +634,7 @@ Data arrives from many places: users, browsers, APIs, other services, third part
 ### Core concerns, in plain words
 
 | Concern | Plain meaning | Analogy |
-|---|---|---|
+| --- | --- | --- |
 | **Authentication (Authn)** | *Who are you?* Proving identity | Showing your ID at the door |
 | **Authorization (Authz)** | *What are you allowed to do?* | Your ID says you're a guest, so you can enter the lobby but not the vault |
 | **Validation** | Checking input is well-formed and safe | Checking a package isn't ticking before you accept it |
@@ -801,7 +801,7 @@ You can't fix what you can't see, and in a distributed system, you can't see muc
 ### The three kinds of signals
 
 | Signal | Plain meaning | Analogy |
-|---|---|---|
+| --- | --- | --- |
 | **Logs** | A diary of events: "10:42:03, user 77 uploaded photo 123" | A ship's logbook |
 | **Metrics** | Numbers measured over time: requests per second, error rate, response time | A car's dashboard gauges |
 | **Traces** | The path of *one* request as it travels through every component, with timing for each step | Tracking a parcel across every depot |
@@ -1235,7 +1235,7 @@ Computation (compute bills), Storage (storage tiers), Communication (data transf
 Our photo app must decide how to caption photos:
 
 | Option | Gains | Gives up |
-|---|---|---|
+| --- | --- | --- |
 | **Caption while the user waits** | Simple; caption is there instantly | Slow uploads; fails if the AI is down; costly spikes |
 | **Caption in the background (queue)** | Fast uploads; survives AI outages; smooths cost | More moving parts; caption appears a bit later; extra things to monitor |
 
@@ -1349,7 +1349,7 @@ But every serious system, no matter what tools it uses, must still answer the sa
 ### The core eight
 
 | # | Fundamental | The question |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **Data** | What data do we have, and how should it be represented? |
 | 2 | **State** | Where does state live, and who owns it? |
 | 3 | **Communication** | How do components communicate? |
@@ -1362,7 +1362,7 @@ But every serious system, no matter what tools it uses, must still answer the sa
 ### What makes a system good
 
 | # | Fundamental | The question |
-|---|---|---|
+| --- | --- | --- |
 | 9 | **Scalability** | What happens when usage grows 10× or 1,000×, and what breaks first? |
 | 10 | **Performance** | How fast must this feel, and how much work must it handle per second? |
 | 11 | **Observability** | How will we know what the system is doing, and why? |
@@ -1393,7 +1393,7 @@ Once you do this, new tools stop feeling like brand-new mountains to climb. They
 ## 21. QUICK GLOSSARY
 
 | Term | Simple meaning |
-|---|---|
+| --- | --- |
 | **Abstraction** | Hiding complexity behind a simpler surface |
 | **API** | A defined menu of requests one program can make of another |
 | **Async** | "Send it and move on; I'll handle the reply later" |
@@ -1464,20 +1464,20 @@ If you want to learn these in a sensible order:
 
 **Part 2: What makes a system good**
 
-9. **Scalability**: learn vertical vs. horizontal scaling, then how load balancers, caches, and queues help.
-10. **Performance**: practice finding where time goes in one request; learn latency vs. throughput and percentiles.
-11. **Observability**: learn what logs, metrics, and traces each tell you; imagine debugging a failure using only them.
-12. **Consistency**: learn strong vs. eventual consistency with the "like count vs. bank balance" contrast.
-13. **Abstraction & Layering**: draw the layers of any app from user interface down to hardware.
-14. **Interfaces & API design**: write (in plain words) the contract for three simple operations, including their errors.
-15. **Deployment & environments**: learn dev → staging → production, rollbacks, and gradual rollouts.
-16. **Testing**: learn the testing pyramid, then think of three failure cases to test.
-17. **Cost**: estimate the cost per user of a simple app you imagine.
-18. **Trade-offs**: for any design choice, write what it gains and what it gives up.
+1. **Scalability**: learn vertical vs. horizontal scaling, then how load balancers, caches, and queues help.
+2. **Performance**: practice finding where time goes in one request; learn latency vs. throughput and percentiles.
+3. **Observability**: learn what logs, metrics, and traces each tell you; imagine debugging a failure using only them.
+4. **Consistency**: learn strong vs. eventual consistency with the "like count vs. bank balance" contrast.
+5. **Abstraction & Layering**: draw the layers of any app from user interface down to hardware.
+6. **Interfaces & API design**: write (in plain words) the contract for three simple operations, including their errors.
+7. **Deployment & environments**: learn dev → staging → production, rollbacks, and gradual rollouts.
+8. **Testing**: learn the testing pyramid, then think of three failure cases to test.
+9. **Cost**: estimate the cost per user of a simple app you imagine.
+10. **Trade-offs**: for any design choice, write what it gains and what it gives up.
 
 **Part 3: Putting it together**
 
-19. **The connection**: take any app you use and *draw its diagram*, labeling where each fundamental shows up.
+ 1. **The connection**: take any app you use and *draw its diagram*, labeling where each fundamental shows up.
 
 > **Best exercise:** Pick any app you use daily. Ask all eighteen fundamental questions about it. Draw the answers. Do this a few times, and you will start seeing the same structure everywhere.
 
